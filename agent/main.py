@@ -78,10 +78,9 @@ def parse_session_config(data: Dict[str, Any]) -> SessionConfig:
 
 async def entrypoint(ctx: JobContext):
     logger.info(f"connecting to room {ctx.room.name}")
-    await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
+    await ctx.connect(auto_subscribe=AutoSubscribe.SUBSCRIBE_ALL)
 
     participant = await ctx.wait_for_participant()
-
     await run_multimodal_agent(ctx, participant)
     logger.info("agent started")
 
@@ -113,6 +112,27 @@ async def run_multimodal_agent(ctx: JobContext, participant: rtc.Participant):
             ]
         ),
     )
+    
+    async def handle_screen_share_track(track: rtc.Track, publication: rtc.RemoteTrackPublication, participant: rtc.RemoteParticipant):
+        if track.kind == rtc.TrackKind.KIND_VIDEO and publication.source == rtc.TrackSource.SOURCE_SCREENSHARE:
+            logger.info(f"Received screen share track from {participant.identity}")
+            
+            # The track is already a video track
+            async def on_frame(frame_data: bytes):
+                if frame_data:
+                    await model.send_realtime_input([{
+                        "mimeType": "image/jpeg",
+                        "data": frame_data
+                    }])
+            
+            # Set up frame callback directly on the track
+            track.on_frame = on_frame
+            logger.info("Started processing screen share frames")
+
+    @ctx.room.on("track_subscribed")
+    def on_track_subscribed(track: rtc.Track, publication: rtc.RemoteTrackPublication, participant: rtc.RemoteParticipant):
+        asyncio.create_task(handle_screen_share_track(track, publication, participant))
+
     assistant.start(ctx.room)
     session = model.sessions[0]
 

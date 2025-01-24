@@ -19,6 +19,7 @@ import {
 } from "@livekit/components-react";
 import { useKrispNoiseFilter } from "@livekit/components-react/krisp";
 import { Track } from "livekit-client";
+import { TrackToggle as ScreenShare } from '@livekit/components-react';
 
 import { useConnection } from "@/hooks/use-connection";
 import { useMultibandTrackVolume } from "@/hooks/use-multiband-track-volume";
@@ -118,6 +119,12 @@ export function SessionControls() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <TrackToggle
+        source={Track.Source.ScreenShare}
+        className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium bg-neutral-100 text-neutral-900 hover:bg-neutral-200/80 h-9 py-2 px-3"
+      >
+        Share Screen
+      </TrackToggle>
       <Button variant="destructive" onClick={disconnect}>
         Disconnect
       </Button>

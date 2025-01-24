@@ -1,7 +1,8 @@
-import { AccessToken } from "livekit-server-sdk";
+import { AccessToken, TrackSource } from "livekit-server-sdk";
 import { PlaygroundState } from "@/data/playground-state";
 import dotenv from "dotenv";
 import path from "path";
+import { NextRequest } from "next/server";
 
 dotenv.config({ path: path.join(process.cwd(), "../.env.local") });
 
@@ -55,6 +56,12 @@ export async function POST(request: Request) {
     canPublishData: true,
     canSubscribe: true,
     canUpdateOwnMetadata: true,
+    canPublishSources: [
+      TrackSource.CAMERA,
+      TrackSource.MICROPHONE,
+      TrackSource.SCREEN_SHARE,
+      TrackSource.SCREEN_SHARE_AUDIO
+    ],
   });
   return Response.json({
     accessToken: await at.toJwt(),
